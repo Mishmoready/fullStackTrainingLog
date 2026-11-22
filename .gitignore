@@ -18,3 +18,10 @@ mta_archives/
 
 # @cap-js/cds-typer
 @cds-models
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

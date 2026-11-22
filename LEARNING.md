@@ -50,6 +50,8 @@ Database  →  SQLite locally, SAP HANA Cloud later
 - `cds add data` creates the file with just the header row (the column names).
 - Leave out the `ID` column with `cuid`, and CAP makes up a new ID on every start. Fine for now, but rows that other rows point to (via associations) need fixed IDs.
 - Leave out `createdAt` and the other `managed` columns, and CAP fills them in.
+- **In-memory database:** with `@cap-js/sqlite` and no database settings, development uses SQLite *in memory* (`url: ':memory:'` in the log). It starts empty on every start, CAP loads the CSV files into it, and everything is gone when the server stops. Good for tests: every run starts from the same data.
+- **`cds watch` vs `npm start`:** both start the server on port 4004 and load the CSV data. `cds watch` also restarts on every save, so it's for coding. `npm start` (the `cds-serve` command from `@sap/cds`) starts it once, and it works without the global `cds` tool installed, so it's the one to use in tests and CI.
 
 ---
 
@@ -80,7 +82,96 @@ The terms:
 
 ---
 
-## 4. Gotchas
+## 4. Testing with Playwright
+
+- **Playwright** is a test tool from Microsoft. It can drive a real browser (click, type, check what's on screen) *and* send plain HTTP requests to an API. Same tool, same test runner for both.
+- **API test vs UI test:** an API test calls the server directly (`GET /odata/v4/catalog/Books`) and checks the answer. A UI test opens the page in a browser and clicks around like a user. API tests are faster and break less often, so most checks belong there. Keep UI tests for the main user journeys.
+- **The building blocks:** `test('a customer can search for a book', async ({ page }) => { ... })` is one test. `expect(...)` is the check; if it's false, the test fails there. `{ page }` and `{ request }` are **fixtures**: things Playwright hands the test ready to use (a browser tab, an HTTP client) and cleans up afterwards.
+- **`await` on every step:** each step talks to a browser or server, so it takes time. Forgetting `await` is the most common beginner bug: the test races ahead and checks too early.
+- **Locators** find things the way a person would: `page.getByRole('button', { name: 'Search' })`, `getByLabel('Email')`, `getByText('Saved')`. Don't rely on generated IDs. Fiori's change between versions.
+- **Auto-waiting:** Playwright waits for an element to appear and be clickable before acting, so no "sleep 2 seconds" lines. This is a big reason tests stay reliable (not *flaky*).
+- **Trace:** a recording of every step of a test (screenshots, network calls). Open it to see why a test failed, especially in CI.
+- **Playwright vs Appium:** Playwright tests web pages, and can imitate a phone-sized screen. Appium tests real native iOS and Android apps.
+- **Test-first (red, green):** write the test before the code. Run it and watch it fail (red), so you know it really checks something. Then write the code until it passes (green).
+
+### Setting it up
+
+- **`npm init playwright@latest`** adds Playwright to an existing Node project. It asks:
+  - TypeScript or JavaScript (TypeScript runs as-is, with no build step)
+  - the tests folder name (`tests` by default, `e2e` if `tests` already exists)
+  - whether to add a GitHub Actions workflow
+  - whether to download the browsers (Chromium, Firefox, WebKit)
+- It creates `playwright.config.ts` (the settings), an example test, and adds `@playwright/test` to `devDependencies` in `package.json`.
+- Supported Node versions (Nov 2026): 22, 24 or 26.
+
+### Running tests
+
+- `npx playwright test` runs every test.
+- `npx playwright test --project=chromium` runs them in one browser only.
+- `npx playwright test e2e/books.spec.ts` runs one file.
+- `npx playwright test --ui` opens UI mode: a window to pick tests, run them and watch each step.
+- `npx playwright show-report` opens the HTML report of the last run.
+
+### Config ideas
+
+- **`baseURL`** (under `use`) is the start of every URL, so a test can say `request.get('/odata/v4/catalog/Books')` instead of the full address.
+- **`webServer`** tells Playwright how to start the app before the tests (`command`) and which URL to wait for (`url`). With `reuseExistingServer: !process.env.CI`, it uses a server that's already running on my PC, but always starts a fresh one in CI.
+- **Gotcha: the ports must match.** `webServer.url` only tells Playwright *where to wait*. It doesn't change the port the app uses. If the app starts on 8080 but `url` says 8081, Playwright waits forever (then times out), and if 8080 is already taken the app crashes with `EADDRINUSE` ("Process from config.webServer exited early"). Keep `baseURL`, `webServer.url` and the app's real port the same. To move the app to another port, tell the *app* too, e.g. `env: { PORT: '8081' }` in `webServer`.
+- **Debugging the web server:** `DEBUG=pw:webserver npx playwright test` (in Git Bash) prints each check Playwright makes, so you can see which URL it's waiting on.
+
+---
+
+## 5. JavaScript functions refresher
+
+Come back to this when a line like `test("...", async ({ page }) => { ... })` looks like a wall of brackets.
+
+- **A function** is a named recipe: it takes inputs (*parameters*) and can give back a result with `return`.
+
+  ```ts
+  function addTip(bill, percent) {
+    return bill + bill * percent / 100;
+  }
+  addTip(50, 10); // 55
+  ```
+
+- **Arrow function:** a shorter way to write the same thing. `=>` means "takes these, does this".
+
+  ```ts
+  const addTip = (bill, percent) => bill + bill * percent / 100;
+  ```
+
+- **Passing a function into a function (a *callback*):** functions can be handed around like any other value. The receiver decides *when* to run it.
+
+  ```ts
+  setTimeout(() => console.log("Tea's ready"), 3000); // runs my function after 3 seconds
+  ```
+
+  `test("name", async () => { ... })` works the same way: I hand Playwright a name and a function, and Playwright runs the function when it's that test's turn.
+
+- **Pulling items out of an object (*destructuring*):** `{ name }` in the parameter list means "I'm given an object, give me just its `name`".
+
+  ```ts
+  const greet = ({ name }) => `Kia ora ${name}`;
+  greet({ name: "Aroha", age: 30 }); // "Kia ora Aroha"
+  ```
+
+  In a Playwright test, `async ({ request }) =>` means: Playwright passes an object full of fixtures (`page`, `request`, ...) and I take out only the one I need.
+
+- **`async` and `await`:** some work takes time (a network call, a browser click). `await` means "wait for this to finish before the next line". `await` only works inside a function marked `async`.
+
+  ```ts
+  const loadWeather = async () => {
+    const response = await fetch("https://example.com/weather");
+    const data = await response.json();
+    return data.temperature;
+  };
+  ```
+
+- **Two things with the same name:** the closest one wins. A parameter called `request` hides an imported `request`, so importing it as well does nothing and only confuses readers.
+
+---
+
+## 6. Gotchas
 
 - **File encoding (UTF-8 vs UTF-16).** Encoding is how the characters are stored as bytes. Use **UTF-8** for code and Markdown. UTF-16 puts an extra empty byte after every letter, so GitHub and other tools can show the file as gibberish or as "binary". Files made with some Windows tools (e.g. PowerShell's `echo "hi" > notes.md` in Windows PowerShell 5.1) come out as UTF-16. To check or fix it in VS Code, look at the encoding shown in the bottom status bar (e.g. `UTF-16 LE`), click it, choose **Save with Encoding**, then **UTF-8**.
 
