@@ -6,7 +6,7 @@ What I've learned building the SAP training log, in plain words, to look back on
 
 ## 1. The SAP CAP stack in one picture
 
-```
+```text
 Browser   →  Fiori elements UI   (screens generated from annotations)
    ↓ OData
 Service   →  CAP service         (srv/ : what the app exposes)
@@ -24,10 +24,53 @@ Database  →  SQLite locally, SAP HANA Cloud later
 
 ---
 
+## 2. CAP commands
+
+- **`npm i -g @sap/cds-dk`** installs the `cds` tool globally (`-g`), so it works in any folder.
+- **`cds version`** shows the CAP, Node and npm versions. It's the first thing to check when something odd happens.
+- **`cds help <command>`** explains any command, e.g. `cds help init`.
+- **`cds init`** creates a CAP project. With no name it uses the current folder; `cds init my-app` makes a new folder.
+- **`cds watch`** starts the dev server at <http://localhost:4004> and restarts it every time I save a file.
+
+---
+
+## 3. ABAP Cloud vs classic ABAP
+
+ABAP has two "modes", and job ads usually ask for both.
+
+- **ABAP Cloud**: the modern, restricted style. Only SAP's *released* APIs, no SAP GUI screens. RAP lives here. It's the only style allowed in SAP's cloud ABAP (the BTP ABAP environment).
+- **Classic ABAP**: everything else. SAP GUI transactions, ALV reports, Smart Forms, user exits, most BAPIs. Still all over real S/4HANA systems (on-premise).
+
+Example from a different app (a flight booking system):
+
+| Task | Classic ABAP | ABAP Cloud |
+| --- | --- | --- |
+| Show a list of flights | ALV report (`CL_SALV_TABLE`) in SAP GUI | RAP service + Fiori elements |
+| Let another system book a flight | BAPI (remote-enabled function module) | OData service |
+| Let a customer change the price rule | BAdI or user exit | Released BAdI (cloud-ready extension point) |
+
+The terms:
+
+- **BAPI**: a standard, remote-callable function module that SAP promises to keep stable. It reports errors in a `RETURN` table instead of crashing.
+- **BAdI**: a hook where SAP code says "if someone has plugged in their own logic here, run it". You extend SAP without changing SAP's code.
+- **User exit**: the older version of a BAdI (a fixed spot where SAP calls custom code).
+- **ALV**: SAP's standard table display (sort, filter, export to Excel for free).
+- **Smart Forms / Adobe Forms**: SAP's tools for printable documents (invoices, delivery notes).
+- **IDoc**: a standard "envelope" format for sending business documents between systems.
+- **ATC**: ABAP Test Cockpit, the automatic code checker used in code reviews.
+
+---
+
+## 4. Gotchas
+
+- **File encoding (UTF-8 vs UTF-16).** Encoding is how the characters are stored as bytes. Use **UTF-8** for code and Markdown. UTF-16 puts an extra empty byte after every letter, so GitHub and other tools can show the file as gibberish or as "binary". Files made with some Windows tools (e.g. PowerShell's `echo "hi" > notes.md` in Windows PowerShell 5.1) come out as UTF-16. To check or fix it in VS Code, look at the encoding shown in the bottom status bar (e.g. `UTF-16 LE`), click it, choose **Save with Encoding**, then **UTF-8**.
+
+---
+
 ## Glossary
 
 | Word | Meaning |
-|---|---|
+| --- | --- |
 | `cds` | CAP's command-line tool (from the `@sap/cds-dk` package) |
 | Entity | One kind of record in the data model, like a table (e.g. `Runs`) |
 | Service | The list of entities the app exposes through its API |

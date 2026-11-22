@@ -1,8 +1,8 @@
 # Training Log (SAP CAP + Fiori)
 
-A training log app for logging runs and shoes and seeing weekly kilometres, built the SAP way: a **CAP** backend (Node.js, CDS data model, OData service), a **Fiori elements** UI generated from annotations, SQLite locally, and later **SAP BTP** (Cloud Foundry, then Kyma, which is Kubernetes) with CI/CD through GitHub Actions. It's a learning and portfolio project. The app stays small; the ambition goes into how it's built and shipped.
+A training log app for logging runs and shoes and seeing weekly kilometres, built the SAP way, and in both of SAP's modern programming models, **ABAP RAP** as well as CAP, plus the classic ABAP that S/4HANA jobs still ask for (ALV, BAPIs, BAdIs, forms). The main version has a **CAP** backend (Node.js, CDS data model, OData service), a **Fiori elements** UI generated from annotations, SQLite locally, and later **SAP BTP** (Cloud Foundry, then Kyma, which is Kubernetes) with CI/CD through GitHub Actions. It's a learning and portfolio project. The app stays small; the ambition goes into how it's built and shipped.
 
-Mock-ups of the target screens: https://claude.ai/artifact/LFdy4oFGWGTDh2R7V8fH4T (run list, run detail, log-a-run form with a validation error).
+Mock-ups of the target screens: <https://claude.ai/artifact/LFdy4oFGWGTDh2R7V8fH4T> (run list, run detail, log-a-run form with a validation error).
 
 ## How we work (important)
 
@@ -31,13 +31,24 @@ Routine: `git pull` before starting work, then commit and push when finishing.
 1. ⏳ CAP project and CDS data model (runs, shoes), running locally with SQLite
 2. Service and OData API: test it in the browser
 3. Fiori elements UI: list, detail and form pages from annotations
-4. Logic and tests: validation (no negative distances), weekly totals
-5. Docker, then CI: GitHub Actions runs the tests on every push
-6. Deploy to BTP: Cloud Foundry first, then Kyma (Kubernetes)
-7. HANA Cloud: swap SQLite for SAP's database
+4. **ABAP track:** the same app rebuilt in ABAP, covering what S/4HANA ABAP developer job ads ask for (modern *and* classic ABAP). ABAP code goes into this repo with abapGit, in its own folder.
+   - **System:** most likely the local **ABAP Platform trial** (Docker), because it allows both RAP and classic ABAP. As far as we know, the BTP ABAP environment trial only allows *ABAP Cloud*, so no ALV, Smart Forms or user exits. This PC has 32 GB RAM and plenty of disk. Before installing, check SAP's current hardware needs, licence length and renewal, and whether it needs an account or card.
+   - 4a. **Tables and OO-ABAP:** database tables for runs and shoes, plus a class holding the weekly-km logic, tested with **ABAP Unit**.
+   - 4b. **RAP:** CDS view entities, behaviour definition, a validation (no negative distances) in the behaviour class, OData V4 service, Fiori elements preview. Then compare it with the CAP version.
+   - 4c. **ALV report:** a classic report showing weekly km per shoe, built with `CL_SALV_TABLE`.
+   - 4d. **BAPI-style function module and a BAdI:** a remote-enabled function module that creates a run and returns messages the BAPI way (a `RETURN` table), plus our own BAdI (e.g. a "shoe is worn out" rule) and an implementation of it.
+   - 4e. **Form:** a printable monthly summary as a Smart Form. Adobe Forms needs an extra server (ADS) that the trial may not include, so check that first.
+   - 4f. **Quality:** ATC code checks, the debugger, SQL trace (ST05) and runtime analysis (SAT) on the ALV report, and a short technical design document.
+   - Stretch: an IDoc with our own message type that sends a run to another system.
+5. Logic and tests: validation (no negative distances), weekly totals
+6. Docker, then CI: GitHub Actions runs the tests on every push
+7. Deploy to BTP: Cloud Foundry first, then Kyma (Kubernetes)
+8. HANA Cloud: swap SQLite for SAP's database
 
 ## Where I'm up to
 
-**2026-11-21:** repo created (`fullStackTrainingLog`), CLAUDE.md and LEARNING.md added. Next: stage 1. Install the CDS extension and `@sap/cds-dk`, check `cds version`, then `cds init` and `cds watch`.
+**2026-11-21:** repo created (`fullStackTrainingLog`), CLAUDE.md and LEARNING.md added. Tools installed: `@sap/cds-dk` 10.2.1 on Node 26.13.0, SAP CDS Language Support plus the SAP full-stack extension pack. Next: `cds init` in this folder, `npm install`, `cds watch`, then the first CDS entity (`Runs`).
 
-**Tidy-up:** README.md was saved as UTF-16 (GitHub may show it oddly). Re-save it as UTF-8 and write a proper README later.
+**2026-11-22:** expanded roadmap step 4 into a full ABAP track (OO-ABAP, ABAP Unit, RAP, ALV, BAPI-style function module, BAdI, Smart Form, performance tools). This came from an S/4HANA ABAP developer job ad.
+
+**Tidy-up:** README.md re-saved as UTF-8 (2026-11-22). Still to do: write a proper README after roadmap step 1 (what the app is, stack, done, next). Recruiters will see it (Moses is job hunting).
