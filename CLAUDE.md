@@ -51,4 +51,6 @@ Routine: `git pull` before starting work, then commit and push when finishing.
 
 **2026-11-22:** expanded roadmap step 4 into a full ABAP track (OO-ABAP, ABAP Unit, RAP, ALV, BAPI-style function module, BAdI, Smart Form, performance tools). This came from an S/4HANA ABAP developer job ad.
 
+**2026-11-22 (later):** applying for a Tower Limited Junior Software Engineer role (Java/C#, Azure). Decided: this app stays **CAP on Node.js**; Java evidence comes from a separate small Java + JUnit TDD project (own folder and repo). Starting roadmap step 1 (`cds init`).
+
 **Tidy-up:** README.md re-saved as UTF-8 (2026-11-22). Still to do: write a proper README after roadmap step 1 (what the app is, stack, done, next). Recruiters will see it (Moses is job hunting).

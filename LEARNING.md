@@ -29,7 +29,8 @@ Database  →  SQLite locally, SAP HANA Cloud later
 - **`npm i -g @sap/cds-dk`** installs the `cds` tool globally (`-g`), so it works in any folder.
 - **`cds version`** shows the CAP, Node and npm versions. It's the first thing to check when something odd happens.
 - **`cds help <command>`** explains any command, e.g. `cds help init`.
-- **`cds init`** creates a CAP project. With no name it uses the current folder; `cds init my-app` makes a new folder.
+- **`cds init`** creates a CAP project. With no name it uses the current folder; `cds init my-app` makes a new folder. **Gotcha (CAP 10):** plain `cds init` makes only the empty folders (`app/`, `db/`, `srv/`) and *no runtime*, so there's no `package.json` yet. It says "initialized CAP project without a runtime". Add one with `cds add nodejs` (or `cds add java`), or pick it at the start: `cds init my-app --nodejs`.
+- **`cds add <feature>`** adds a feature to an existing project, e.g. `cds add nodejs`, `cds add sqlite`, later `cds add mta` for Cloud Foundry.
 - **`cds watch`** starts the dev server at <http://localhost:4004> and restarts it every time I save a file.
 
 ---
