@@ -30,6 +30,8 @@ Database  →  SQLite locally, SAP HANA Cloud later
 - **`cds version`** shows the CAP, Node and npm versions. It's the first thing to check when something odd happens.
 - **`cds help <command>`** explains any command, e.g. `cds help init`.
 - **`cds init`** creates a CAP project. With no name it uses the current folder; `cds init my-app` makes a new folder. **Gotcha (CAP 10):** plain `cds init` makes only the empty folders (`app/`, `db/`, `srv/`) and *no runtime*, so there's no `package.json` yet. It says "initialized CAP project without a runtime". Add one with `cds add nodejs` (or `cds add java`), or pick it at the start: `cds init my-app --nodejs`.
+- **`cds compile <file> --to sql`** shows the database tables CAP would create from a `.cds` file. It's handy to check what a model really means. Example: in a book shop with `namespace bookshop;` and `entity Books`, it prints `CREATE TABLE bookshop_Books (...)`, because the namespace becomes part of every table name.
+- **Namespace = the whole app, not one entity.** `namespace bookshop;` gives `bookshop.Books` and `bookshop.Authors`. Naming the namespace after one entity gives odd names like `Books.Books` and `Books.Authors`. By convention it's lowercase.
 - **`cds add <feature>`** adds a feature to an existing project, e.g. `cds add nodejs`, `cds add sqlite`, later `cds add mta` for Cloud Foundry.
 - **`cds watch`** starts the dev server at <http://localhost:4004> and restarts it every time I save a file.
 

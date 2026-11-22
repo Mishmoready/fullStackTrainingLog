@@ -28,8 +28,8 @@ Routine: `git pull` before starting work, then commit and push when finishing.
 
 ## Roadmap
 
-1. ⏳ CAP project and CDS data model (runs, shoes), running locally with SQLite
-2. Service and OData API: test it in the browser
+1. ✅ CAP project and CDS data model (runs, shoes), running locally with SQLite (Runs done; Shoes plus the association come later)
+2. ⏳ Service and OData API: test it in the browser
 3. Fiori elements UI: list, detail and form pages from annotations
 4. **ABAP track:** the same app rebuilt in ABAP, covering what S/4HANA ABAP developer job ads ask for (modern *and* classic ABAP). ABAP code goes into this repo with abapGit, in its own folder.
    - **System:** most likely the local **ABAP Platform trial** (Docker), because it allows both RAP and classic ABAP. As far as we know, the BTP ABAP environment trial only allows *ABAP Cloud*, so no ALV, Smart Forms or user exits. This PC has 32 GB RAM and plenty of disk. Before installing, check SAP's current hardware needs, licence length and renewal, and whether it needs an account or card.
@@ -51,6 +51,6 @@ Routine: `git pull` before starting work, then commit and push when finishing.
 
 **2026-11-22:** expanded roadmap step 4 into a full ABAP track (OO-ABAP, ABAP Unit, RAP, ALV, BAPI-style function module, BAdI, Smart Form, performance tools). This came from an S/4HANA ABAP developer job ad.
 
-**2026-11-22 (later):** applying for a Tower Limited Junior Software Engineer role (Java/C#, Azure). Decided: this app stays **CAP on Node.js**; Java evidence comes from a separate small Java + JUnit TDD project (own folder and repo). Starting roadmap step 1 (`cds init`).
+**2026-11-22 (later):** applying for a Tower Limited Junior Software Engineer role (Java/C#, Azure). Decided: this app stays **CAP on Node.js**; Java evidence comes from a separate small Java + JUnit TDD project (own folder and repo). Step 1 done: `cds init` + `cds add nodejs` (CAP 10 makes no runtime without it), first entity `trainingLog.Runs` in `db/schema.cds` (runDate, distanceKm, durationSeconds, runType, notes; `cuid, managed`). Next: a service in `srv/` so `cds watch` serves Runs over OData.
 
 **Tidy-up:** README.md re-saved as UTF-8 (2026-11-22). Still to do: write a proper README after roadmap step 1 (what the app is, stack, done, next). Recruiters will see it (Moses is job hunting).
