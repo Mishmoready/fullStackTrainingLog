@@ -35,6 +35,22 @@ Database  →  SQLite locally, SAP HANA Cloud later
 - **`cds add <feature>`** adds a feature to an existing project, e.g. `cds add nodejs`, `cds add sqlite`, later `cds add mta` for Cloud Foundry.
 - **`cds watch`** starts the dev server at <http://localhost:4004> and restarts it every time I save a file.
 
+### Services
+
+- **Model vs service:** `db/` says what's *stored*. `srv/` says what's *exposed* through the API. One table can sit behind several services (e.g. a public read-only one and an admin one).
+- **Projection:** `entity Books as projection on bookshop.Books;` gives a window onto a stored entity. It can show every field or only some.
+- **`using` gotcha:** `using bookshop.Books from '../db/schema';` imports only `Books`, under that short name. If the service then also defines `Books as projection on Books`, CDS says *"Illegal circular reference"*, because the right-hand `Books` now means the service's own one. Import the namespace instead (`using bookshop from ...`, then `bookshop.Books`), or rename the import (`using { bookshop.Books as StoredBooks }`).
+- **URL:** CAP drops "Service" and lowercases the rest, so `CatalogService` is served at `/odata/v4/catalog/`. Check with `cds compile srv --to serviceinfo`.
+- **Useful OData URLs:** `/odata/v4/catalog/` lists the entities, `/odata/v4/catalog/$metadata` describes them (fields and types), and `/odata/v4/catalog/Books` returns the data as JSON: `{"value": [...]}`.
+- **Port already in use (`EADDRINUSE`):** another server, often an old `cds watch`, is still using port 4004. Stop it (`Ctrl+C`, then the terminal's bin icon) and start again. Keep one terminal for `cds watch` and use a second one for everything else.
+
+### Sample data (CSV)
+
+- CAP loads `.csv` files from `db/data/` into the database every time it starts. The file name must be `<namespace>-<Entity>.csv`, e.g. `db/data/bookshop-Books.csv`.
+- `cds add data` creates the file with just the header row (the column names).
+- Leave out the `ID` column with `cuid`, and CAP makes up a new ID on every start. Fine for now, but rows that other rows point to (via associations) need fixed IDs.
+- Leave out `createdAt` and the other `managed` columns, and CAP fills them in.
+
 ---
 
 ## 3. ABAP Cloud vs classic ABAP
