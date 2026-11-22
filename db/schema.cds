@@ -1,4 +1,4 @@
-namespace trainingLog;
+namespace traininglog;
 
 using { cuid, managed } from '@sap/cds/common';
 
