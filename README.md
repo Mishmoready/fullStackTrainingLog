@@ -7,12 +7,14 @@ A small app for logging runs and tracking weekly kilometres, which I'm using to 
 - **Data model** in CDS: a `Runs` entity (date, distance, duration, run type, notes) with generated IDs and audit fields (`createdAt`, `modifiedAt`).
 - **REST/OData V4 API**: `TrainingService` exposes runs at `/odata/v4/training/Runs`, with filtering, sorting and paging, e.g. `Runs?$filter=distanceKm gt 8&$orderby=runDate desc`.
 - **Sample data** loaded from CSV into a local SQLite database on startup.
+- **Automated API test** with Playwright: checks that `/odata/v4/training/Runs` returns the 5 sample runs. Playwright starts the server by itself before the test runs.
 
 ## Tech stack
 
 - **Back end:** SAP CAP (Cloud Application Programming model) on Node.js
 - **Data model and API:** CDS, OData V4
 - **Database:** SQLite (local), SAP HANA Cloud (planned)
+- **Testing:** Playwright (TypeScript)
 - **Version control:** Git and GitHub
 
 ## Run it locally
@@ -29,6 +31,15 @@ cds watch
 
 Then open <http://localhost:4004/odata/v4/training/Runs>.
 
+## Running the tests
+
+```bash
+npx playwright install chromium
+npx playwright test
+```
+
+Playwright starts the CAP server itself, so `cds watch` won't need to run. To check the results page afterwards: `npx playwright show-report`.
+
 ## Design decisions
 
 - **Duration is stored in whole seconds**, not as a time type, so totals and averages are simple arithmetic.
@@ -38,6 +49,7 @@ Then open <http://localhost:4004/odata/v4/training/Runs>.
 ## Roadmap
 
 - [x] Data model and OData API
+- [x] First automated API test (with Playwright)
 - [ ] Shoes, linked to runs, with total km per shoe
 - [ ] Validation (no negative distances), written test-first
 - [ ] Weekly kilometre totals
