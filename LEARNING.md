@@ -108,6 +108,15 @@ The terms:
 - **Typing JSON (JavaScript Object Notation) replies:** `await response.json()` is `any` (unknown), so TypeScript complains "Parameter 'book' implicitly has an 'any' type". Describe just the fields you use: `(book: { title: string }) => book.title`. Then a typo like `book.titel` is underlined in red *before* running, instead of silently giving `undefined`.
 - **Test-first (red, green):** write the test before the code. Run it and watch it fail (red), so you know it really checks something. Then write the code until it passes (green).
 
+### CI (Continuous Integration) with GitHub Actions
+
+- **Why:** tests only protect you if they run. CI runs them on every push, on a fresh, empty computer, so nothing depends on remembering, and "works on my machine" leftovers can't hide bugs.
+- **Where:** GitHub only looks in `.github/workflows/`. Any `.yml` file there is a workflow.
+- **The shape:** `on:` (when to run) → `jobs:` → a job with `runs-on:` (which machine) → `steps:` (top to bottom). `- uses:` is a ready-made step (e.g. `actions/checkout`, `actions/setup-node`); `- run:` types a command in the terminal.
+- **The fresh machine starts empty**, so the steps rebuild everything: get the code, install Node, `npm ci` (installs exactly what's in `package-lock.json`, so the lock file must be committed), install the browser, run the tests.
+- **YAML (YAML Ain't Markup Language) indentation is the structure.** Spaces only, never tabs. Steps' dashes all line up in one column; a step's settings (`with:`) start under the first letter after the dash and its space. A line that slips left belongs to the wrong thing, or the file won't parse. Check the column with VS Code's **Ln/Col** display in the bottom-right.
+- **Templates page:** if the Actions tab shows "Get started with GitHub Actions", GitHub can't see a workflow. Usually the file isn't committed and pushed yet. Don't click Configure: that creates a second workflow.
+
 ### Setting it up
 
 - **`npm init playwright@latest`** adds Playwright to an existing Node project. It asks:
