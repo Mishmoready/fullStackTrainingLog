@@ -5,9 +5,15 @@ test("the training service lists the sample of runs", async ({ request }) => {
 
   expect(response.ok()).toBeTruthy();
   const body = await response.json();
-  const notes = body.value.map((run) => run.notes);
+  const notes = body.value.map((run: { notes: string }) => run.notes);
   expect(notes).toEqual(
-    expect.arrayContaining(["Recovery jog", "Long run along the waterfront"]),
+    expect.arrayContaining([
+      "Recovery jog",
+      "Long run along the waterfront",
+      "Easy loop around the park",
+      "6 km at tempo pace in the middle",
+      "Saturday parkrun",
+    ]),
   );
 });
 
