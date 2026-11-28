@@ -5,7 +5,10 @@ test("the training service lists the sample of runs", async ({ request }) => {
 
   expect(response.ok()).toBeTruthy();
   const body = await response.json();
-  expect(body.value).toHaveLength(5);
+  const notes = body.value.map((run) => run.notes);
+  expect(notes).toEqual(
+    expect.arrayContaining(["Recovery jog", "Long run along the waterfront"]),
+  );
 });
 
 test("a run with a negative input in distance is rejected", async ({
@@ -22,4 +25,21 @@ test("a run with a negative input in distance is rejected", async ({
   });
 
   expect(response.status()).toBe(400);
+});
+
+test("adding run accepted", async ({ request }) => {
+  const response = await request.post("/odata/v4/training/Runs", {
+    data: {
+      runDate: "2026-11-28",
+      distanceKm: 1,
+      durationSeconds: 500,
+      runType: "Long",
+      notes: "...",
+    },
+  });
+
+  expect(response.status()).toBe(201);
+  const added = await response.json();
+  const deleted = await request.delete(`/odata/v4/training/Runs(${added.ID})`);
+  expect(deleted.status()).toBe(204);
 });
