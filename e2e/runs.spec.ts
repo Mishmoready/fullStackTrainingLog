@@ -49,3 +49,52 @@ test("adding run accepted", async ({ request }) => {
   const deleted = await request.delete(`/odata/v4/training/Runs(${added.ID})`);
   expect(deleted.status()).toBe(204);
 });
+
+test("a run just under 1 km is rejected", async ({
+  request,
+}) => {
+  const response = await request.post("/odata/v4/training/Runs", {
+    data: {
+      runDate: "2026-11-28",
+      distanceKm: 0.99,
+      durationSeconds: 500,
+      runType: "Long",
+      notes: "...",
+    },
+  });
+
+  expect(response.status()).toBe(400);
+});
+
+test("adding a 100km run accepted", async ({ request }) => {
+  const response = await request.post("/odata/v4/training/Runs", {
+    data: {
+      runDate: "2026-11-28",
+      distanceKm: 100,
+      durationSeconds: 500,
+      runType: "Long",
+      notes: "...",
+    },
+  });
+
+  expect(response.status()).toBe(201);
+  const added = await response.json();
+  const deleted = await request.delete(`/odata/v4/training/Runs(${added.ID})`);
+  expect(deleted.status()).toBe(204);
+});
+
+test("a run just over 100 km is rejected", async ({
+  request,
+}) => {
+  const response = await request.post("/odata/v4/training/Runs", {
+    data: {
+      runDate: "2026-11-28",
+      distanceKm: 100.01,
+      durationSeconds: 500,
+      runType: "Long",
+      notes: "...",
+    },
+  });
+
+  expect(response.status()).toBe(400);
+});
