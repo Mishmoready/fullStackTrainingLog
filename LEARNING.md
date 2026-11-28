@@ -103,6 +103,8 @@ The terms:
 - **Flaky tests:** a test that passes or fails *without the code changing* (it failed once, then passed with nothing changed). A common cause: tests sharing data while running at the same time (`fullyParallel: true`). One test briefly creates a record, and another test that counts every record sees it, or doesn't, depending on timing. Re-running until it passes hides the bug instead of fixing it.
 - **Clean up what a test creates** (POST, then DELETE by ID, e.g. `` request.delete(`/api/books(${book.ID})`) ``, which returns **204** No Content). That helps, but it isn't enough on its own while tests run in parallel.
 - **Check only what the test owns.** Instead of "exactly 5 records in the whole table", check "the 5 sample records are there": `expect(titles).toEqual(expect.arrayContaining(['Dune', 'Emma']))` passes however many other records exist, and in any order.
+- **`.map` with an arrow function:** `books.map((book) => book.title)` means "for each book, give back its title", and makes a new list. `(book)` names each item, and `=>` means "gives back".
+- **Typing JSON (JavaScript Object Notation) replies:** `await response.json()` is `any` (unknown), so TypeScript complains "Parameter 'book' implicitly has an 'any' type". Describe just the fields you use: `(book: { title: string }) => book.title`. Then a typo like `book.titel` is underlined in red *before* running, instead of silently giving `undefined`.
 - **Test-first (red, green):** write the test before the code. Run it and watch it fail (red), so you know it really checks something. Then write the code until it passes (green).
 
 ### Setting it up
