@@ -92,6 +92,11 @@ The terms:
 - **Auto-waiting:** Playwright waits for an element to appear and be clickable before acting, so no "sleep 2 seconds" lines. This is a big reason tests stay reliable (not *flaky*).
 - **Trace:** a recording of every step of a test (screenshots, network calls). Open it to see why a test failed, especially in CI.
 - **Playwright vs Appium:** Playwright tests web pages, and can imitate a phone-sized screen. Appium tests real native iOS and Android apps.
+- **Sending data (POST):** `request.post('/api/books', { data: { title: 'Dune', price: 25 } })`. The second argument is an object, and `data` is what gets sent. Playwright turns it into JSON for me.
+- **HTTP status codes worth knowing:** `200` OK (here's what you asked for), `201` Created (saved it), `400` Bad Request (your data is wrong), `404` Not Found (wrong address), `500` Internal Server Error (the server itself broke). `response.status()` gives the number.
+- **Make a test fail for the right reason.** To check "bad data is refused", expect exactly `400` with `expect(response.status()).toBe(400)`, not just "not OK". A `404` (typo in the path) or a `500` (crash) would also be "not OK", and the test would pass while checking nothing. Send otherwise-valid data with only the one bad field, so there's only one reason it could be refused.
+- **Dates travel as text.** JSON has only text, numbers, true/false, lists, objects and null, with no date type. So an API sends a date as a string in ISO format, `"YYYY-MM-DD"` (e.g. `{ "publishedOn": "2026-03-14" }`). The CDS type (`Date`) decides what the *server* accepts and stores: CAP reads the text, checks that it's a real date, and saves it as one. Sending a number like `5` gets rejected as an invalid date.
+- **Red for the right reason.** Read the failure message, not just "failed". `Expected: 400, Received: 201` proves the server *saved* the bad data, so the test really checks the rule. A failure for some other reason (a bad date, a typo in the URL) proves nothing.
 - **Test-first (red, green):** write the test before the code. Run it and watch it fail (red), so you know it really checks something. Then write the code until it passes (green).
 
 ### Setting it up
