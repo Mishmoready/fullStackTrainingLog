@@ -200,6 +200,20 @@ Come back to this when a line like `test("...", async ({ page }) => { ... })` lo
 
 ---
 
+## 7. Fiori elements annotations
+
+- **Fiori elements builds the screens from annotations.** I don't write HTML: annotations say *what* to show (which columns, which labels), and Fiori decides *how*. The data model stays in `db/`, the service in `srv/`, and UI hints in `app/`.
+- **Fiori preview:** `cds watch` → <http://localhost:4004> → *Fiori preview* next to an entity. It's for development only: switched off automatically in production.
+- **Loading the files:** `app/services.cds` pulls in each app's annotations, e.g. `using from './books/annotations';`. The annotations file starts with `using CatalogService from '../../srv/catalog-service';` (`../../` = up two folders).
+- **Two shapes of `annotate`:**
+  - `annotate CatalogService.Books with @( UI.LineItem: [ {Value: title}, {Value: price} ] );` annotates the **entity**: here, the table's columns, in order.
+  - `annotate CatalogService.Books with { title @title: 'Book title'; price @title: 'Price (NZD)'; };` annotates **fields**: here, labels used everywhere (columns, filters, forms).
+- **Syntax gotchas:** an annotation needs a colon before its value (`UI.LineItem: [`, not `UI.LineItem [`). Text uses **single quotes** (`'Date'`); double quotes mean a name. Fix the **first** compiler error first: later ones are often knock-on effects.
+- **Put units in labels** (`'Distance (km)'`) when the column shows plain numbers.
+- **Check without the browser:** `npx cds compile app/services.cds --to edmx` shows the compiled annotations (`@title` becomes `Common.Label`) and any errors.
+
+---
+
 ## Glossary
 
 | Word | Meaning |
